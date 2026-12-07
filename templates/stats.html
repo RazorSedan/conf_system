@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Аналитика организатора{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Сводная аналитика мероприятий</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <div class="small opacity-75">Всего подтверждённых участников</div>
+                <div class="display-6 fw-bold">{{ summary.total_participants|default:0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm bg-dark text-white">
+            <div class="card-body">
+                <div class="small opacity-75">Средняя вместимость залов</div>
+                <div class="display-6 fw-bold">{{ summary.avg_capacity|floatformat:0|default:0 }} чел.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Детализация по конференциям</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Конференция</th>
+                    <th>Всего заявок</th>
+                    <th>Подтверждено</th>
+                    <th>Одобрено докладов</th>
+                    <th style="width: 220px;">Загрузка зала</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conf in conferences %}
+                <tr>
+                    <td class="fw-semibold">{{ conf.title }}</td>
+                    <td>{{ conf.total_regs }}</td>
+                    <td><span class="badge bg-success">{{ conf.confirmed_regs }}</span> / {{ conf.max_participants }}</td>
+                    <td>{{ conf.approved_talks }}</td>
+                    <td>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar" style="width: {% widthratio conf.confirmed_regs conf.max_participants 100 %}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">У вас пока нет созданных конференций.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
