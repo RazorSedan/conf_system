@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Личный кабинет — {{ user.username }}</h1>
+
+<div class="row g-4">
+    <!-- Мои регистрации и история статусов -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">Мои регистрации на конференции</div>
+            <div class="card-body">
+                {% for reg in my_registrations %}
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1"><a href="{% url 'conferences:detail' reg.conference.pk %}" class="text-decoration-none">{{ reg.conference.title }}</a></h6>
+                            <small class="text-muted">Код билета: <code>{{ reg.ticket_code }}</code> | Дата: {{ reg.conference.start_date|date:"d.m.Y" }}</small>
+                        </div>
+                        <span class="badge {% if reg.status == 'confirmed' %}bg-success{% elif reg.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ reg.get_status_display }}
+                        </span>
+                    </div>
+
+                    <!-- Журнал истории статусов -->
+                    <div class="mt-2 pt-2 border-top small">
+                        <span class="text-muted fw-semibold">История статусов:</span>
+                        <ul class="list-unstyled mb-0 mt-1 ps-2 border-start border-2">
+                            {% for item in reg.history.all %}
+                            <li class="text-muted">
+                                {{ item.changed_at|date:"d.m.Y H:i" }} — <strong>{{ item.new_status }}</strong>
+                                {% if item.comment %}({{ item.comment }}){% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">Вы ещё не зарегистрированы ни на одну конференцию.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Модерация заявок для организатора -->
+        {% if user.is_organizer and pending_registrations %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-warning bg-opacity-10 fw-bold">Заявки, ожидающие подтверждения</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Участник</th>
+                            <th>Конференция</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in pending_registrations %}
+                        <tr>
+                            <td>{{ reg.user.username }} <small class="text-muted d-block">{{ reg.user.organization }}</small></td>
+                            <td>{{ reg.conference.title }}</td>
+                            <td>
+                                <a href="{% url 'conferences:moderate_reg' reg.pk 'confirmed' %}" class="btn btn-sm btn-success">Одобрить</a>
+                                <a href="{% url 'conferences:moderate_reg' reg.pk 'cancelled' %}" class="btn btn-sm btn-outline-danger">Отклонить</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Уведомления и мои доклады -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">Уведомления</div>
+            <ul class="list-group list-group-flush">
+                {% for note in notifications %}
+                <li class="list-group-item small">
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ note.created_at|date:"d.m.Y H:i" }}</div>
+                    {{ note.message }}
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted small">Новых уведомлений нет.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

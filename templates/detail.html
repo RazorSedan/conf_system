@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ conference.title }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <span class="badge bg-primary mb-2">{{ conference.category.name }}</span>
+                <h1 class="h2 mb-2">{{ conference.title }}</h1>
+                <p class="text-muted mb-0">
+                    Организатор: <strong>{{ conference.organizer.get_full_name|default:conference.organizer.username }}</strong> | 
+                    Начало: <strong>{{ conference.start_date|date:"d.m.Y H:i" }}</strong>
+                </p>
+            </div>
+            <div class="text-end">
+                {% if user.is_authenticated %}
+                    {% if user_registration %}
+                        <div class="alert alert-success py-2 px-3 mb-0">
+                            Вы зарегистрированы (Билет: <strong>{{ user_registration.ticket_code }}</strong>)<br>
+                            <small>Статус: {{ user_registration.get_status_display }}</small>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'conferences:register' conference.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-lg">Зарегистрироваться</button>
+                        </form>
+                        <small class="text-muted d-block mt-1">Дедлайн: {{ conference.registration_deadline|date:"d.m.Y H:i" }}</small>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary">Войдите, чтобы записаться</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <p class="lead fs-6">{{ conference.description }}</p>
+
+        <!-- Индикатор заполненности мест -->
+        <div class="mt-3" style="max-width: 400px;">
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Занято мест:</span>
+                <span><strong>{{ confirmed_count }}</strong> из {{ conference.max_participants }}</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-success" style="width: {% widthratio confirmed_count conference.max_participants 100 %}%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Программа секций и докладов -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Программа выступлений</h2>
+    {% if user.is_authenticated %}
+        <a href="{% url 'conferences:talk_submit' %}" class="btn btn-sm btn-outline-dark">+ Подать доклад</a>
+    {% endif %}
+</div>
+
+{% for section in conference.sections.all %}
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white fw-bold d-flex justify-content-between">
+        <span>Секция: {{ section.title }}</span>
+        <span class="badge bg-secondary">Аудитория: {{ section.room }}</span>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for talk in section.talks.all %}
+            {% if talk.status == 'approved' or talk.speaker == user or conference.organizer == user %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-light text-dark border me-2">{{ talk.start_time|date:"H:i" }} ({{ talk.duration_minutes }} мин)</span>
+                    <strong>{{ talk.title }}</strong>
+                    <div class="small text-muted mt-1">
+                        Спикер: {{ talk.speaker.get_full_name|default:talk.speaker.username }}
+                        {% if talk.status != 'approved' %}
+                            <span class="badge bg-warning text-dark ms-2">{{ talk.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if talk.speaker == user %}
+                    <a href="{% url 'conferences:talk_edit' talk.pk %}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                {% endif %}
+            </li>
+            {% endif %}
+        {% empty %}
+            <li class="list-group-item text-muted small">В этой секции пока нет утверждённых докладов.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% empty %}
+<div class="alert alert-light border">Секции для данной конференции ещё не сформированы.</div>
+{% endfor %}
+{% endblock %}
