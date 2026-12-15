@@ -10,6 +10,17 @@ class ConferenceForm(forms.ModelForm):
             'title', 'category', 'description', 'start_date',
             'end_date', 'registration_deadline', 'max_participants', 'status', 'banner'
         ]
+        labels = {
+            'title': 'Название конференции',
+            'category': 'Тематическая категория',
+            'description': 'Описание мероприятия',
+            'start_date': 'Дата и время начала',
+            'end_date': 'Дата и время окончания',
+            'registration_deadline': 'Дедлайн регистрации',
+            'max_participants': 'Максимум участников',
+            'status': 'Статус публикации',
+            'banner': 'Обложка (баннер)',
+        }
         widgets = {
             'start_date': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
             'end_date': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
@@ -27,6 +38,14 @@ class TalkForm(forms.ModelForm):
     class Meta:
         model = Talk
         fields = ['section', 'title', 'abstract', 'presentation_file', 'start_time', 'duration_minutes']
+        labels = {
+            'section': 'Секция конференции',
+            'title': 'Тема доклада',
+            'abstract': 'Краткая аннотация',
+            'presentation_file': 'Файл презентации (PDF / PPTX)',
+            'start_time': 'Время начала выступления',
+            'duration_minutes': 'Длительность (в минутах)',
+        }
         widgets = {
             'start_time': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
         }
