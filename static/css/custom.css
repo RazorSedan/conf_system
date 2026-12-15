@@ -1,0 +1,160 @@
+:root {
+    --bg-paper: #f6f4ef;
+    --bg-card: #ffffff;
+    --ink: #141413;
+    --ink-secondary: #5c5b57;
+    --accent: #b83b14;
+    --accent-hover: #962e0e;
+    --emerald: #166534;
+    --line: #dfdcd4;
+}
+
+body {
+    background-color: var(--bg-paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main { flex: 1; }
+
+/* Минималистичная светлая шапка вместо тяжёлой чёрной полосы */
+.navbar-custom {
+    background-color: var(--bg-paper) !important;
+    border-bottom: 1px solid var(--line);
+    padding: 1.1rem 0;
+}
+
+.navbar-custom .navbar-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.04em;
+    color: var(--ink) !important;
+}
+
+.navbar-custom .nav-link {
+    color: var(--ink-secondary) !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.navbar-custom .nav-link:hover {
+    color: var(--accent) !important;
+}
+
+/* Строгие редакционные карточки без лишних теней */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--line) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+
+.card-hover {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card-hover:hover {
+    border-color: var(--ink) !important;
+    transform: translateY(-2px);
+}
+
+/* Типографская дата в карточке */
+.conf-date-tag {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+}
+
+/* Чистые бейджи без лишней пестроты */
+.badge {
+    border-radius: 3px !important;
+    font-weight: 500;
+    font-size: 0.75rem;
+    padding: 0.35em 0.6em;
+    background-color: #efede7 !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--line);
+}
+
+/* Строгие кнопки */
+.btn {
+    border-radius: 4px !important;
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 0.45rem 1rem;
+    box-shadow: none !important;
+}
+
+.btn-primary, .btn-success {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover, .btn-success:hover {
+    background-color: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+}
+
+.btn-outline-primary, .btn-outline-dark, .btn-outline-light {
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+    background-color: #ffffff !important;
+}
+
+.btn-outline-primary:hover, .btn-outline-dark:hover, .btn-outline-light:hover {
+    border-color: var(--ink) !important;
+    background-color: var(--ink) !important;
+    color: #ffffff !important;
+}
+
+/* Поля ввода */
+.form-control, .form-select {
+    border-radius: 4px !important;
+    border-color: var(--line);
+    background-color: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--ink);
+    box-shadow: none !important;
+}
+
+/* Тонкий прогресс-бар */
+.progress {
+    height: 4px !important;
+    border-radius: 0 !important;
+    background-color: var(--line);
+}
+
+.progress-bar {
+    background-color: var(--emerald) !important;
+}
+
+footer {
+    background-color: var(--bg-paper) !important;
+    border-top: 1px solid var(--line) !important;
+}
+
+input[type="file"].form-control {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+}
+
+.form-control, .form-select {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.92rem;
+}
+
+textarea.form-control {
+    min-height: 76px;
+    max-height: 120px;
+}
+

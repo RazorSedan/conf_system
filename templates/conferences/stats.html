@@ -3,55 +3,77 @@
 {% block title %}Аналитика организатора{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-4">Сводная аналитика мероприятий</h1>
+<div class="d-flex justify-content-between align-items-baseline mb-4 pb-2 border-bottom">
+    <h1 class="h3 fw-bold mb-0">Сводная аналитика мероприятий</h1>
+    <span class="conf-date-tag">Статистика ORM</span>
+</div>
 
-<div class="row g-3 mb-4">
+<!-- Сводные метрики в минималистичном стиле -->
+<div class="row g-4 mb-4">
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm bg-primary text-white">
-            <div class="card-body">
-                <div class="small opacity-75">Всего подтверждённых участников</div>
-                <div class="display-6 fw-bold">{{ summary.total_participants|default:0 }}</div>
+        <div class="card p-4 h-100">
+            <div class="conf-date-tag mb-2">Подтверждённые участники</div>
+            <div class="display-5 fw-bold" style="font-variant-numeric: tabular-nums;">
+                {{ summary.total_participants|default:0 }}
             </div>
+            <div class="small text-muted mt-1">Активные регистрации по всем вашим мероприятиям</div>
         </div>
     </div>
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm bg-dark text-white">
-            <div class="card-body">
-                <div class="small opacity-75">Средняя вместимость залов</div>
-                <div class="display-6 fw-bold">{{ summary.avg_capacity|floatformat:0|default:0 }} чел.</div>
+        <div class="card p-4 h-100">
+            <div class="conf-date-tag mb-2">Средняя вместимость залов</div>
+            <div class="display-5 fw-bold" style="font-variant-numeric: tabular-nums;">
+                {{ summary.avg_capacity|floatformat:0|default:0 }} <span class="fs-5 fw-normal text-muted">чел.</span>
             </div>
+            <div class="small text-muted mt-1">Средний лимит мест на одну конференцию</div>
         </div>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-bold">Детализация по конференциям</div>
+<!-- Таблица детализации -->
+<div class="card">
+    <div class="card-header bg-white py-3 px-4 fw-bold border-bottom">
+        Детализация по конференциям
+    </div>
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Конференция</th>
-                    <th>Всего заявок</th>
-                    <th>Подтверждено</th>
-                    <th>Одобрено докладов</th>
-                    <th style="width: 220px;">Загрузка зала</th>
+            <thead>
+                <tr class="small text-muted text-uppercase" style="letter-spacing: 0.03em; background-color: #faf9f6;">
+                    <th class="ps-4 py-3 fw-semibold">Конференция</th>
+                    <th class="py-3 fw-semibold">Всего заявок</th>
+                    <th class="py-3 fw-semibold">Подтверждено</th>
+                    <th class="py-3 fw-semibold">Одобрено докладов</th>
+                    <th class="pe-4 py-3 fw-semibold" style="width: 240px;">Загрузка зала</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody style="font-variant-numeric: tabular-nums;">
                 {% for conf in conferences %}
                 <tr>
-                    <td class="fw-semibold">{{ conf.title }}</td>
-                    <td>{{ conf.total_regs }}</td>
-                    <td><span class="badge bg-success">{{ conf.confirmed_regs }}</span> / {{ conf.max_participants }}</td>
-                    <td>{{ conf.approved_talks }}</td>
-                    <td>
-                        <div class="progress" style="height: 10px;">
-                            <div class="progress-bar" style="width: {% widthratio conf.confirmed_regs conf.max_participants 100 %}%;"></div>
+                    <td class="ps-4 py-3">
+                        <a href="{% url 'conferences:detail' conf.pk %}" class="text-decoration-none text-dark fw-semibold">
+                            {{ conf.title }}
+                        </a>
+                    </td>
+                    <td class="py-3">{{ conf.total_regs }}</td>
+                    <td class="py-3">
+                        <span class="badge">{{ conf.confirmed_regs }} / {{ conf.max_participants }}</span>
+                    </td>
+                    <td class="py-3">{{ conf.approved_talks }}</td>
+                    <td class="pe-4 py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1">
+                                <div class="progress-bar" style="width: {% widthratio conf.confirmed_regs conf.max_participants 100 %}%;"></div>
+                            </div>
+                            <small class="text-muted" style="min-width: 36px;">
+                                {% widthratio conf.confirmed_regs conf.max_participants 100 %}%
+                            </small>
                         </div>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5" class="text-center text-muted py-3">У вас пока нет созданных конференций.</td></tr>
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">У вас пока нет созданных конференций.</td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>
